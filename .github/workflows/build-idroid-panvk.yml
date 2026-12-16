@@ -1,0 +1,33 @@
+name: Build iDroid Mali PanVK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout iDroid
+        uses: actions/checkout@v4
+
+      - name: Download Mali PanVK driver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p panvk_driver
+          gh release download panvk-kbase-v26.3.1 \
+            --repo zenithblue-oss/panvk-kbase-android \
+            --pattern "libvulkan_panfrost-android-aarch64.so" \
+            --dir panvk_driver
+          ls -lh panvk_driver/libvulkan_panfrost-android-aarch64.so
+
+      - name: Build APK with PanVK
+        run: |
+          chmod +x scripts/build-gpu.sh
+          PANVK="$PWD/panvk_driver/libvulkan_panfrost-android-aarch64.so" scripts/build-gpu.sh
+
+      - name: Upload built APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: iDroid-PanVK-G99-APK
+          path: "**/*.apk"
