@@ -21,10 +21,24 @@ jobs:
             --dir panvk_driver
           ls -lh panvk_driver/libvulkan_panfrost-android-aarch64.so
 
-      - name: Build APK with PanVK
+      - name: Fetch GPU sources
+        run: |
+          chmod +x scripts/gpu-sources.sh
+          scripts/gpu-sources.sh
+
+      - name: Build GPU with PanVK
         run: |
           chmod +x scripts/build-gpu.sh
           PANVK="$PWD/panvk_driver/libvulkan_panfrost-android-aarch64.so" scripts/build-gpu.sh
+
+      - name: Build APK
+        run: |
+          for s in scripts/build.sh scripts/build-audio.sh scripts/build-installer.sh scripts/build-apk.sh; do
+            if [ -f "$s" ]; then
+              chmod +x "$s"
+              "$s"
+            fi
+          done
 
       - name: Upload built APK
         uses: actions/upload-artifact@v4
